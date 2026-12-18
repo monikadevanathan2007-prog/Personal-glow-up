@@ -1,0 +1,17 @@
+{
+  "name": "My Glow-Up Checklist",
+  "short_name": "Glow-Up",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fff1f6",
+  "theme_color": "#fff1f6",
+  "description": "A personal daily routine and glow-up checklist.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
