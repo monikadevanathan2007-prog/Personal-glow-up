@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fff1f6">
+  <meta name="description" content="A personal daily glow-up checklist.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <title>My Glow-Up Checklist</title>
+  <style>
+    :root{--pink:#d978a4;--pink2:#f7dce8;--ink:#443640;--muted:#8c7883;--paper:#fffafd;--line:#f0dfe7;--green:#648b78}
+    *{box-sizing:border-box} body{margin:0;background:linear-gradient(160deg,#fff1f6,#fffafd 45%,#f8efff);color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;min-height:100vh}
+    .wrap{max-width:620px;margin:auto;padding:22px 16px 40px}
+    header{padding:12px 4px 18px} .eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--pink);font-weight:800}
+    h1{font-family:Georgia,serif;font-size:34px;line-height:1.1;margin:8px 0;color:#624455}
+    .sub{color:var(--muted);font-size:14px}
+    .panel{background:#ffffffd9;border:1px solid var(--line);border-radius:22px;padding:17px;margin:12px 0;box-shadow:0 8px 24px #a56a8310}
+    .topline{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .date{font-size:13px;color:var(--muted)} .pct{font-size:27px;color:var(--pink);font-weight:800}
+    .track{height:9px;background:#f5e8ee;border-radius:20px;overflow:hidden;margin:10px 0 5px}.fill{height:100%;width:0;background:linear-gradient(90deg,#e8a4c2,#c875a0);border-radius:20px;transition:width .2s}
+    .small{font-size:12px;color:var(--muted)}
+    .tabs{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+    button{font:inherit;border:0;cursor:pointer}
+    .tab,.action{padding:10px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#76596a;font-size:13px;font-weight:700}
+    .tab.active{background:#d978a4;color:white;border-color:#d978a4}
+    h2{font-size:16px;margin:0 0 12px;color:#765367}
+    .task{display:flex;align-items:flex-start;gap:11px;padding:10px 2px;border-bottom:1px solid #f5eaf0;font-size:14px;line-height:1.4}
+    .task:last-child{border-bottom:0}.task input{appearance:none;width:21px;height:21px;flex:0 0 21px;border:1.7px solid #d9a8bd;border-radius:7px;margin:0;cursor:pointer;background:white}
+    .task input:checked{background:var(--pink);border-color:var(--pink)}
+    .task input:checked:after{content:"✓";display:block;color:white;text-align:center;font-weight:900;line-height:18px}
+    .task.done span{text-decoration:line-through;color:#a99aa2}
+    .section{margin-top:15px}.section:first-child{margin-top:0}
+    .quote{text-align:center;font-family:Georgia,serif;color:#9b6b83;font-style:italic;padding:8px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}.action.primary{background:var(--pink);color:white;border:0}
+    .note{font-size:12px;color:var(--muted);line-height:1.5}
+    .hidden{display:none}
+    @media(min-width:520px){.wrap{padding-top:34px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">a little progress, every day ✿</div>
+    <h1>My Glow-Up<br>Checklist</h1>
+    <div class="sub">A gentle routine for the person I'm becoming.</div>
+  </header>
+
+  <section class="panel">
+    <div class="topline"><div><strong id="dayLabel">Today's progress</strong><div class="date" id="dateLabel"></div></div><div class="pct" id="percent">0%</div></div>
+    <div class="track"><div class="fill" id="progressFill"></div></div>
+    <div class="small" id="countLabel">0 of 0 completed</div>
+  </section>
+
+  <div class="tabs">
+    <button class="tab active" data-day="weekday">Mon–Sat</button>
+    <button class="tab" data-day="sunday">Sunday</button>
+  </div>
+
+  <main id="checklist"></main>
+
+  <section class="panel">
+    <h2>Today's little reminder</h2>
+    <div class="quote">“I don't have to be perfect. I just have to keep showing up.”</div>
+  </section>
+  <section class="panel">
+    <h2>Quick actions</h2>
+    <div class="actions">
+      <button class="action primary" id="installBtn" hidden>＋ Add to home screen</button>
+      <button class="action" id="resetBtn">Reset today's checks</button>
+    </div>
+    <p class="note" style="margin-bottom:0">Your checkmarks are saved on this device and reset for a new date. Sunday has its own lighter routine. This is your personal tracker, not a public account.</p>
+  </section>
+</div>
+<script>
+const weekday = [
+  ["🌅 Morning · 6:00–8:20 AM",["Wake up at 6:00 AM","Drink a glass of water","Posture stretches · 15 minutes","Bath and get ready","Morning skincare + sunscreen","Pack my bag","Breakfast at 7:45 AM","Leave for college by 8:20 AM"]],
+  ["🎓 College · 8:20 AM–3:20 PM",["Attend classes","Eat lunch properly","Sip water through the day"]],
+  ["🌤️ Afternoon · 3:20–5:30 PM",["Return to hostel and rest","Workout / walk for the day","Freshen up","Evening snack at 4:45 PM","A little personal time"]],
+  ["📚 Study · 5:30–7:00 PM",["Focused study, assignments or projects","Take a short break and return"]],
+  ["🌙 Evening & night · 7:00–10:30 PM",["Dinner at 7:45 PM","Back to room around 9:00 PM","Quick revision · 9:00–9:30 PM","Night skincare","Prepare tomorrow's clothes and bag","Journal or reflect for a few minutes","Wind down and aim to sleep by 10:00 PM (10:30 latest)"]]
+];
+const sunday = [
+  ["🌸 Slow morning",["Wake up around 7:00 AM","Drink water and have breakfast","Haircare / self-care time"]],
+  ["📚 Learning",["University study session","Career or technical learning"]],
+  ["🎨 Personal time",["Work on a personal project or creative idea","Take a proper rest break","Go for a walk or enjoy a hobby"]],
+  ["🗓️ Reset for the week",["Plan the coming week","Prepare essentials and clothes","Skincare and wind down on time"]]
+];
+const keyFor = (date,day)=>`glowup-${date}-${day}`;
+const today = new Date();
+const dateKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+document.getElementById("dateLabel").textContent = today.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+let selected = today.getDay()===0 ? "sunday" : "weekday";
+let checks = JSON.parse(localStorage.getItem(keyFor(dateKey,selected)) || "{}");
+const root = document.getElementById("checklist");
+function render(){
+  const data = selected==="sunday" ? sunday : weekday;
+  root.innerHTML="";
+  data.forEach((section,si)=>{
+    const box=document.createElement("section"); box.className="panel section";
+    const h=document.createElement("h2"); h.textContent=section[0]; box.appendChild(h);
+    section[1].forEach((label,ti)=>{
+      const row=document.createElement("label"); row.className="task"+(checks[`${si}-${ti}`]?" done":"");
+      const input=document.createElement("input"); input.type="checkbox"; input.checked=!!checks[`${si}-${ti}`];
+      input.addEventListener("change",()=>{checks[`${si}-${ti}`]=input.checked;localStorage.setItem(keyFor(dateKey,selected),JSON.stringify(checks));renderProgress();row.classList.toggle("done",input.checked)});
+      const span=document.createElement("span");span.textContent=label;row.append(input,span);box.appendChild(row);
+    });root.appendChild(box);
+  });
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.day===selected));
+  renderProgress();
+}
+function renderProgress(){
+  const data=selected==="sunday"?sunday:weekday;
+  const total=data.reduce((n,s)=>n+s[1].length,0), done=Object.values(checks).filter(Boolean).length;
+  const pct=Math.round(done/total*100);
+  document.getElementById("percent").textContent=pct+"%";
+  document.getElementById("progressFill").style.width=pct+"%";
+  document.getElementById("countLabel").textContent=`${done} of ${total} completed`;
+  document.getElementById("dayLabel").textContent=selected==="sunday"?"Sunday progress":"Today's progress";
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
+  selected=b.dataset.day;checks=JSON.parse(localStorage.getItem(keyFor(dateKey,selected))||"{}");render();
+}));
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  if(confirm("Clear today's checkmarks for this routine?")){checks={};localStorage.removeItem(keyFor(dateKey,selected));render();}
+});
+let installPrompt;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;document.getElementById("installBtn").hidden=false;});
+document.getElementById("installBtn").addEventListener("click",async()=>{
+  if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;document.getElementById("installBtn").hidden=true;
+});
+if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+if(today.getDay()===0){selected="sunday";checks=JSON.parse(localStorage.getItem(keyFor(dateKey,selected))||"{}");}
+render();
+</script>
+</body>
+</html>
